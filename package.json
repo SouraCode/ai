@@ -2,6 +2,10 @@
   "name": "ai-workspace",
   "version": "1.0.0",
   "description": "Root workspace for MERN Multi-Tool Web Application",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "install:all": "cmd.exe /c \"npm install --prefix server && npm install --prefix client\"",
     "start:server": "npm run dev --prefix server",

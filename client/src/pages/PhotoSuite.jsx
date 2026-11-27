@@ -1,7 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Upload, RotateCw, FlipHorizontal, Sparkles, Download, Save, RefreshCw, Maximize2, ZoomIn, Droplets, Sun, Contrast, Palette } from 'lucide-react';
+import { upload } from '@vercel/blob/client';
 import { API_BASE } from '../config/api';
+
+const uploadPhoto = async (file, token) => {
+  const filename = file.name.replace(/[^a-zA-Z0-9._-]/g, '-') || 'photo.jpg';
+  const pathname = `photos/${Date.now()}-${Math.random().toString(36).slice(2)}-${filename}`;
+  const blob = await upload(pathname, file, {
+    access: 'public',
+    handleUploadUrl: `${API_BASE}/api/photos/upload-token`,
+    contentType: file.type,
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return blob.url;
+};
 
 export const PhotoSuite = ({ projectToLoad, clearLoadedProject }) => {
   const { token } = useAuth();
@@ -375,15 +388,19 @@ export const PhotoSuite = ({ projectToLoad, clearLoadedProject }) => {
 
       if (!savedProjectId) {
         if (!originalFile) throw new Error('Upload an image before saving this project.');
-        const originalForm = new FormData();
-        originalForm.append('photo', originalFile, originalFile.name);
-        originalForm.append('name', projectName);
-        originalForm.append('width', String(originalDimensions.w));
-        originalForm.append('height', String(originalDimensions.h));
-        const createResponse = await fetch(`${API_BASE}/api/photos/upload`, {
+        const originalUrl = await uploadPhoto(originalFile, token);
+        const createResponse = await fetch(`${API_BASE}/api/photos`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: originalForm
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name: projectName,
+            originalUrl,
+            width: originalDimensions.w,
+            height: originalDimensions.h
+          })
         });
         const created = await createResponse.json();
         if (!createResponse.ok) throw new Error(created.message || 'Could not upload the original photo.');
@@ -391,17 +408,21 @@ export const PhotoSuite = ({ projectToLoad, clearLoadedProject }) => {
         setProjectId(savedProjectId);
       }
 
-      const editedForm = new FormData();
-      editedForm.append('editedPhoto', editedBlob, 'edited-photo.jpg');
-      editedForm.append('name', projectName);
-      editedForm.append('width', String(editCanvas.width));
-      editedForm.append('height', String(editCanvas.height));
-      editedForm.append('filters', JSON.stringify({ brightness, contrast, saturation, rotation, flipH, flipV,
-        hueRotate, temperature, exposure, gamma, highlights, shadows, blur, sharpen, noise, vignette, grain, activeFilter }));
+      const editedUrl = await uploadPhoto(new File([editedBlob], 'edited-photo.jpg', { type: 'image/jpeg' }), token);
       const saveResponse = await fetch(`${API_BASE}/api/photos/${savedProjectId}/edited`, {
         method: 'PUT',
-        headers: { Authorization: `Bearer ${token}` },
-        body: editedForm
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          editedUrl,
+          name: projectName,
+          width: editCanvas.width,
+          height: editCanvas.height,
+          filters: { brightness, contrast, saturation, rotation, flipH, flipV,
+            hueRotate, temperature, exposure, gamma, highlights, shadows, blur, sharpen, noise, vignette, grain, activeFilter }
+        })
       });
       const saved = await saveResponse.json();
       if (!saveResponse.ok) throw new Error(saved.message || 'Could not save the edited photo.');

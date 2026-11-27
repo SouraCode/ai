@@ -13,7 +13,7 @@ export function getApiBase() {
       return 'http://localhost:5000';
     }
 
-    // Vercel rewrites /api and /uploads to the Render backend in production.
+    // The Vercel deployment serves the API and frontend from the same origin.
     if (window.location.origin) {
       return window.location.origin;
     }

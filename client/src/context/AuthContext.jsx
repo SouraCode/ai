@@ -5,13 +5,13 @@ const AuthContext = createContext(null);
 
 const readApiResponse = async (response, action) => {
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.message || `${action} failed (HTTP ${response.status}). Check that the Vercel API rewrite and Render service are available.`);
-  if (!data) throw new Error(`${action} returned an invalid response. Check the Vercel API rewrite and Render service.`);
+  if (!response.ok) throw new Error(data?.message || `${action} failed (HTTP ${response.status}). Check that the Vercel API is available.`);
+  if (!data) throw new Error(`${action} returned an invalid response. Check the Vercel API deployment.`);
   return data || {};
 };
 
 const userFacingApiError = (error) => error instanceof TypeError
-  ? `Could not reach the account service at ${API_URL}. Check the Vercel API rewrite and Render deployment.`
+  ? `Could not reach the account service at ${API_URL}. Check the Vercel API deployment.`
   : error.message;
 
 export const AuthProvider = ({ children }) => {

@@ -222,9 +222,10 @@ The **AI Multi-Tool Web Application** is a comprehensive web-based platform that
 - **Indexing:** UserId indexes for query optimization
 
 ### 5.4 Infrastructure
-- **Deployment:** Netlify (Frontend), Render (Backend)
-- **Configuration Files:** netlify.toml, render.yaml
-- **Static File Serving:** Express static middleware for uploads
+- **Deployment:** Vercel (Frontend and API)
+- **Configuration Files:** vercel.json and api/[...path].js
+- **Photo Storage:** Vercel Blob
+- **Local Development:** Express static middleware for existing uploads
 - **CORS Policy:** Allow all origins with specified methods
 - **Port:** 5000 (default)
 
@@ -459,8 +460,7 @@ src/
 ## 12. Deployment & DevOps
 
 ### Deployment Pipeline
-1. **Frontend** - Netlify (auto-deployment from git)
-2. **Backend** - Render (auto-deployment from git)
+1. **Frontend and API** - Vercel (auto-deployment from git)
 3. **Database** - MongoDB Atlas (managed cloud)
 4. **Backup** - Daily automated backups
 

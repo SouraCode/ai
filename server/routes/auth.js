@@ -25,7 +25,7 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ message: 'All fields are required' });
   }
   if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'Account service is not ready because the database is disconnected. Check MONGODB_URI in Render.' });
+    return res.status(503).json({ message: 'Account service is not ready because the database is disconnected. Check MONGODB_URI in Vercel.' });
   }
   
   try {
@@ -61,7 +61,7 @@ router.post('/login', async (req, res) => {
     return res.status(400).json({ message: 'Email and password are required' });
   }
   if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'Account service is not ready because the database is disconnected. Check MONGODB_URI in Render.' });
+    return res.status(503).json({ message: 'Account service is not ready because the database is disconnected. Check MONGODB_URI in Vercel.' });
   }
   
   try {
